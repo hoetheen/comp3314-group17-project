@@ -1,0 +1,46 @@
+{
+  "dataset": "optdigits",
+  "n_points": 5620,
+  "n_features": 64,
+  "seen_ratio": 0.6,
+  "n_splits": 5,
+  "rotation_inits": 20,
+  "k": 5,
+  "gamma": 1.0,
+  "sec_sc_mu": 1e-06,
+  "sec_lr_mu": 0.001,
+  "summary_percent": {
+    "kmeans": {
+      "seen_mean": 78.8552787663108,
+      "seen_std": 0.6294479619451718,
+      "unseen_mean": 79.34163701067615,
+      "unseen_std": 0.27349512720533026,
+      "paper_seen": 85.3,
+      "paper_unseen": 85.4
+    },
+    "sc": {
+      "seen_mean": 85.47449584816134,
+      "seen_std": 3.470663261741151,
+      "unseen_mean": 80.90747330960853,
+      "unseen_std": 2.6089393087155823,
+      "paper_seen": 86.4,
+      "paper_unseen": 85.8
+    },
+    "sec_sc": {
+      "seen_mean": 85.4685646500593,
+      "seen_std": 3.462582958176033,
+      "unseen_mean": 80.90747330960853,
+      "unseen_std": 2.6089393087155823,
+      "paper_seen": 86.6,
+      "paper_unseen": 86.0
+    },
+    "sec_lr": {
+      "seen_mean": 91.19810201660735,
+      "seen_std": 0.3851855401332328,
+      "unseen_mean": 86.20996441281137,
+      "unseen_std": 0.6738993508693577,
+      "paper_seen": 90.5,
+      "paper_unseen": 90.0
+    }
+  }
+}
