@@ -1,0 +1,47 @@
+{
+  "dataset": "coil20",
+  "data_dir": "/Users/arint/Downloads/coil-20-proc",
+  "n_points": 1440,
+  "n_features": 16384,
+  "seen_ratio": 0.6,
+  "n_splits": 5,
+  "rotation_inits": 20,
+  "k": 5,
+  "gamma": 1.0,
+  "sec_sc_mu": 1e-09,
+  "sec_lr_mu": 1e-09,
+  "summary_percent": {
+    "kmeans": {
+      "seen_mean": 68.7962962962963,
+      "seen_std": 3.285488028339493,
+      "unseen_mean": 68.85416666666666,
+      "unseen_std": 2.375999830155978,
+      "paper_seen": 68.0,
+      "paper_unseen": 61.6
+    },
+    "sc": {
+      "seen_mean": 79.81481481481481,
+      "seen_std": 2.557582311582806,
+      "unseen_mean": 78.75,
+      "unseen_std": 3.732840756815206,
+      "paper_seen": 77.5,
+      "paper_unseen": 68.9
+    },
+    "sec_sc": {
+      "seen_mean": 79.81481481481481,
+      "seen_std": 2.557582311582806,
+      "unseen_mean": 78.75,
+      "unseen_std": 3.732840756815206,
+      "paper_seen": 79.0,
+      "paper_unseen": 78.4
+    },
+    "sec_lr": {
+      "seen_mean": 79.79166666666666,
+      "seen_std": 2.025628300130127,
+      "unseen_mean": 78.95833333333333,
+      "unseen_std": 2.596632620242261,
+      "paper_seen": 78.0,
+      "paper_unseen": 77.2
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "dataset": "yaleb",
+  "data_dir": "/Users/arint/Downloads/CroppedYale",
+  "n_points": 2414,
+  "n_features": 1024,
+  "seen_ratio": 0.6,
+  "n_splits": 5,
+  "rotation_inits": 20,
+  "k": 5,
+  "gamma": 1.0,
+  "sec_sc_mu": 1000000000.0,
+  "sec_lr_mu": 1000000000.0,
+  "summary_percent": {
+    "kmeans": {
+      "seen_mean": 11.878453038674033,
+      "seen_std": 0.4956042850278776,
+      "unseen_mean": 12.04968944099379,
+      "unseen_std": 0.34798625908843933,
+      "paper_seen": 14.1,
+      "paper_unseen": 13.0
+    },
+    "sc": {
+      "seen_mean": 24.267955801104975,
+      "seen_std": 0.8798136549276848,
+      "unseen_mean": 30.621118012422365,
+      "unseen_std": 1.0592444921148227,
+      "paper_seen": 34.5,
+      "paper_unseen": 35.9
+    },
+    "sec_sc": {
+      "seen_mean": 31.629834254143645,
+      "seen_std": 1.086473254319909,
+      "unseen_mean": 30.43478260869565,
+      "unseen_std": 1.2465418818625567,
+      "paper_seen": 47.5,
+      "paper_unseen": 42.5
+    },
+    "sec_lr": {
+      "seen_mean": 31.767955801104975,
+      "seen_std": 0.6020578651299258,
+      "unseen_mean": 30.372670807453417,
+      "unseen_std": 1.1771237873457405,
+      "paper_seen": 48.6,
+      "paper_unseen": 42.8
+    }
+  }
+}

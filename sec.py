@@ -22,6 +22,8 @@ kernel much larger than the constant vectors.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 from numpy.typing import NDArray
 from scipy.linalg import eigh
@@ -41,6 +43,70 @@ def load_optdigits(train_path: str, test_path: str) -> tuple[Array, NDArray[np.i
     features = data[:, :-1].astype(np.float64)
     labels = data[:, -1].astype(np.int64)
     return features, labels
+
+
+def load_coil20(
+    image_dir: str,
+    scale: float = 1.0 / 255.0,
+) -> tuple[Array, NDArray[np.int64]]:
+    """Load processed COIL-20 PNGs as flattened 128x128 grayscale vectors.
+
+    Filenames look like obj7__10.png. The object id becomes the class label
+    in 0..19. By default pixels are scaled to [0, 1]. With raw 0..255 values,
+    gamma=1 makes L_g and L_l nearly degenerate, so the Table IV mu values
+    are not transferable; [0, 1] keeps gamma=1 meaningful.
+    """
+    from PIL import Image
+
+    paths = sorted(Path(image_dir).glob("obj*.png"))
+    if not paths:
+        raise FileNotFoundError(f"no COIL-20 PNGs under {image_dir}")
+
+    features_list: list[Array] = []
+    labels_list: list[int] = []
+    for path in paths:
+        object_id = int(path.stem.split("__")[0].replace("obj", ""))
+        image = Image.open(path).convert("L")
+        features_list.append(np.asarray(image, dtype=np.float64).ravel() * scale)
+        labels_list.append(object_id - 1)
+    return np.vstack(features_list), np.asarray(labels_list, dtype=np.int64)
+
+
+def load_yaleb(
+    image_dir: str,
+    size: tuple[int, int] = (32, 32),
+    scale: float = 1.0 / 255.0,
+) -> tuple[Array, NDArray[np.int64]]:
+    """Load Cropped Extended Yale-B frontal faces.
+
+    Keeps only pose P00, drops Ambient images, resizes to `size` (default
+    32x32 -> 1024 features), and maps the 38 subject folders to labels 0..37.
+    yaleB14 is absent in the standard release. Pixels default to [0, 1].
+    """
+    from PIL import Image
+
+    root = Path(image_dir)
+    subjects = sorted(
+        path for path in root.iterdir() if path.is_dir() and path.name.startswith("yaleB")
+    )
+    if not subjects:
+        raise FileNotFoundError(f"no yaleB* subject folders under {image_dir}")
+
+    features_list: list[Array] = []
+    labels_list: list[int] = []
+    for label, subject in enumerate(subjects):
+        paths = sorted(
+            path
+            for path in subject.glob("*.pgm")
+            if "P00" in path.name and "Ambient" not in path.name
+        )
+        for path in paths:
+            image = Image.open(path).convert("L").resize(size, Image.BILINEAR)
+            features_list.append(np.asarray(image, dtype=np.float64).ravel() * scale)
+            labels_list.append(label)
+    if not features_list:
+        raise FileNotFoundError(f"no frontal P00 images under {image_dir}")
+    return np.vstack(features_list), np.asarray(labels_list, dtype=np.int64)
 
 
 def seen_unseen_split(
@@ -119,11 +185,22 @@ def normalized_laplacian(affinity: Array) -> Array:
 
 
 def global_linearity_matrix(features: Array, gamma: float = 1.0) -> Array:
-    """L_g = H_n - X^T (X X^T + gamma I)^{-1} X, with rows of `features` as samples."""
+    """L_g = H_n - F (F^T F + gamma I)^{-1} F^T, with rows of `features` as samples.
+
+    When d > n, use the Woodbury form
+    F (F^T F + gamma I_d)^{-1} F^T = I - gamma (F F^T + gamma I_n)^{-1}
+    so the linear solve is n-by-n instead of d-by-d.
+    """
     n_samples, n_features = features.shape
-    gram = features.T @ features
-    reg = gram + gamma * np.eye(n_features)
-    low_rank = features @ np.linalg.solve(reg, features.T)
+    if n_features > n_samples:
+        gram = features @ features.T
+        low_rank = np.eye(n_samples) - gamma * np.linalg.solve(
+            gram + gamma * np.eye(n_samples),
+            np.eye(n_samples),
+        )
+    else:
+        gram = features.T @ features
+        low_rank = features @ np.linalg.solve(gram + gamma * np.eye(n_features), features.T)
     centering = np.eye(n_samples) - np.ones((n_samples, n_samples)) / n_samples
     linearity = centering - low_rank
     return 0.5 * (linearity + linearity.T)
@@ -131,9 +208,17 @@ def global_linearity_matrix(features: Array, gamma: float = 1.0) -> Array:
 
 def fit_linear_map(features: Array, embedding: Array, gamma: float = 1.0) -> tuple[Array, Array]:
     """W and b from equation (14). `features` is n by d and already centered."""
-    n_features = features.shape[1]
-    reg = features.T @ features + gamma * np.eye(n_features)
-    weight = np.linalg.solve(reg, features.T @ embedding)
+    n_samples, n_features = features.shape
+    if n_features > n_samples:
+        weight = features.T @ np.linalg.solve(
+            features @ features.T + gamma * np.eye(n_samples),
+            embedding,
+        )
+    else:
+        weight = np.linalg.solve(
+            features.T @ features + gamma * np.eye(n_features),
+            features.T @ embedding,
+        )
     bias = embedding.mean(axis=0)
     return weight, bias
 
@@ -334,6 +419,15 @@ def self_check() -> None:
     kernel_dimension = int(np.sum(np.abs(local_eigenvalues) < 1e-7))
     if kernel_dimension != 1:
         raise AssertionError(f"L_l kernel dimension is {kernel_dimension}, expected 1")
+
+    wide = rng.normal(size=(12, 40))
+    wide -= wide.mean(axis=0)
+    n_samples, n_features = wide.shape
+    low_rank_d = wide @ np.linalg.solve(wide.T @ wide + np.eye(n_features), wide.T)
+    centering = np.eye(n_samples) - np.ones((n_samples, n_samples)) / n_samples
+    explicit = 0.5 * ((centering - low_rank_d) + (centering - low_rank_d).T)
+    if not np.allclose(global_linearity_matrix(wide, gamma=1.0), explicit, atol=1e-6):
+        raise AssertionError("Woodbury L_g does not match the d-by-d form")
 
     perfect = np.array([0, 1, 2, 0, 1, 2])
     if clustering_accuracy(perfect, np.array([2, 0, 1, 2, 0, 1])) != 1.0:
