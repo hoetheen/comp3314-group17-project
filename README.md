@@ -38,6 +38,10 @@ Feature scale: original 0–16 counts. μ from Table IV: SEC/SC = 10⁻⁶, SEC/
 | SEC/SC | 85.5 ± 3.5 | 86.6 ± 2.9 | 80.9 ± 2.6 | 86.0 ± 2.7 |
 | SEC/LR | 91.2 ± 0.4 | 90.5 ± 1.8 | 86.2 ± 0.7 | 90.0 ± 1.8 |
 
+![Optdigits comparison bar chart](results/optdigits_comparison.png)
+
+![Optdigits mu sweep](results/optdigits_mu_sweep.png)
+
 ## COIL-20 results
 
 Processed 128×128 images, scaled to [0, 1]. Defaults μ = 10⁻⁹ for SEC/SC and SEC/LR (Table IV’s 10⁶ for SEC/SC is not transferable at this scale).
@@ -49,7 +53,9 @@ Processed 128×128 images, scaled to [0, 1]. Defaults μ = 10⁻⁹ for SEC/SC a
 | SEC/SC | 79.8 ± 2.6 | 79.0 | 78.8 ± 3.7 | 78.4 |
 | SEC/LR | 79.8 ± 2.0 | 78.0 | 79.0 ± 2.6 | 77.2 |
 
-![COIL-20 comparison](results/coil20_comparison.png)
+![COIL-20 comparison bar chart](results/coil20_comparison.png)
+
+![COIL-20 mu sweep](results/coil20_mu_sweep.png)
 
 ## Yale-B results
 
@@ -64,7 +70,7 @@ Cropped Extended Yale-B: 38 subjects (`yaleB14` absent), frontal `P00` only, Amb
 
 The **ranking** matches the paper: SEC > spectral clustering > K-means, and the μ sweep prefers large μ (Figure 1(b) style). Absolute accuracies sit about 15 points below Tables II/III. Our large-μ ceiling is essentially spectral K-means on L_g (~31–34% on split 0); the paper’s KM-r / SEC numbers are near 47–49%. Changing resize (bilinear vs bicubic), trying 48×42, L2 image norms, or more rotation restarts did not close that gap. K-means itself is close to the paper (12% vs 14%).
 
-![Yale-B comparison](results/yaleb_comparison.png)
+![Yale-B comparison bar chart](results/yaleb_comparison.png)
 
 ![Yale-B mu sweep](results/yaleb_mu_sweep.png)
 
