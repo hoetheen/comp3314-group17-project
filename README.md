@@ -81,3 +81,9 @@ Per-split rows: `results/yaleb_splits.csv`. Summary: `results/yaleb_summary.json
 The local neighborhood includes each point plus its k−1 nearest neighbors. Leaving the point out isolates samples that never appear in other neighborhoods and breaks L_l.
 
 For high-dimensional COIL-20, L_g and W use the Woodbury / n×n form so the solve is over the seen sample size, not 16,384.
+
+## Team and report
+
+COMP3314 Group 17, Department of Computer Science, The University of Hong Kong: Koh Hoe Theen, Navya Gupta, Ethan Guillen, Arin Tashfiq.
+
+These results accompany our written report, *Spectral Embedded Clustering: Paper Analysis and Reproduction*. All paper numbers quoted above come from Nie et al. (2011), Tables I–IV; every "ours" number was produced by the code in this repository.
